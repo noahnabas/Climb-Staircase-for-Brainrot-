@@ -1,0 +1,288 @@
+--==============================
+-- CLIMB Staircase for Brainrot
+-- Script by Noah Nabas
+-- YouTube: https://www.youtube.com/@Noahnabas
+--==============================
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local rs = game:GetService("ReplicatedStorage")
+local ws = game:GetService("Workspace")
+local Events = rs:WaitForChild("Events")
+
+--------------------------------------------------
+-- TOGGLES
+local autoMoney,autoUpgrade,autoSpeed,autoCarry,autoRebirth=false,false,false,false,false
+local autoDestroy,autoPickup=false,false
+
+--------------------------------------------------
+-- SMALL GUI CREATOR
+local function createMiniGUI(name,pos)
+	local gui = Instance.new("ScreenGui", game.CoreGui)
+	gui.Name = name
+
+	local frame = Instance.new("Frame", gui)
+	frame.Size = UDim2.new(0,170,0,240)
+	frame.Position = pos
+	frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+	frame.Active = true
+	frame.Draggable = true
+
+	local title = Instance.new("TextLabel", frame)
+	title.Size = UDim2.new(1,0,0,20)
+	title.Text = name
+	title.TextScaled = true
+	title.TextColor3 = Color3.new(1,1,1)
+	title.BackgroundTransparency = 1
+
+	local scroll = Instance.new("ScrollingFrame", frame)
+	scroll.Size = UDim2.new(1,0,1,-20)
+	scroll.Position = UDim2.new(0,0,0,20)
+	scroll.CanvasSize = UDim2.new(0,0,0,700)
+	scroll.ScrollBarThickness = 4
+	scroll.BackgroundTransparency = 1
+
+	return scroll
+end
+
+--------------------------------------------------
+-- GUI 1 AUTO PANEL
+local scroll1 = createMiniGUI("AUTO PANEL", UDim2.new(0,10,0.2,0))
+local y = 0
+
+local function btn(parent,text)
+	local b = Instance.new("TextButton", parent)
+	b.Size = UDim2.new(1,-6,0,24)
+	b.Position = UDim2.new(0,3,0,y)
+	b.Text = text
+	b.TextSize = 12
+	b.BackgroundColor3 = Color3.fromRGB(40,40,40)
+	b.TextColor3 = Color3.new(1,1,1)
+	y += 28
+	return b
+end
+
+local MoneyBtn   = btn(scroll1,"Money: OFF")
+local UpgradeBtn = btn(scroll1,"Slots: OFF")
+local SpeedBtn   = btn(scroll1,"Speed: OFF")
+local CarryBtn   = btn(scroll1,"Carry: OFF")
+local RebirthBtn = btn(scroll1,"Rebirth: OFF")
+local DestroyBtn = btn(scroll1,"Destroy: OFF")
+local PickupBtn  = btn(scroll1,"Pickup: OFF")
+
+local ytBtn = btn(scroll1,"Copy YouTube")
+ytBtn.BackgroundColor3 = Color3.fromRGB(200,0,0)
+
+-- SCRIPT NAME
+local scriptLabel = Instance.new("TextLabel", scroll1)
+scriptLabel.Size = UDim2.new(1,0,0,20)
+scriptLabel.Position = UDim2.new(0,0,0,y)
+scriptLabel.Text = "Script: CLIMB Staircase"
+scriptLabel.TextScaled = true
+scriptLabel.TextColor3 = Color3.fromRGB(0,255,255)
+scriptLabel.BackgroundTransparency = 1
+y += 22
+
+-- CREDITS
+local credit = Instance.new("TextLabel", scroll1)
+credit.Size = UDim2.new(1,0,0,20)
+credit.Position = UDim2.new(0,0,0,y)
+credit.Text = "By Noah Nabas"
+credit.TextScaled = true
+credit.TextColor3 = Color3.fromRGB(255,255,0)
+credit.BackgroundTransparency = 1
+
+--------------------------------------------------
+-- TOGGLE FUNCTION
+local function toggle(b,state,name)
+	b.Text = name..": "..(state and "ON" or "OFF")
+	b.BackgroundColor3 = state and Color3.fromRGB(0,150,0) or Color3.fromRGB(40,40,40)
+end
+
+MoneyBtn.MouseButton1Click:Connect(function()
+	autoMoney = not autoMoney
+	toggle(MoneyBtn,autoMoney,"Money")
+end)
+
+UpgradeBtn.MouseButton1Click:Connect(function()
+	autoUpgrade = not autoUpgrade
+	toggle(UpgradeBtn,autoUpgrade,"Slots")
+end)
+
+SpeedBtn.MouseButton1Click:Connect(function()
+	autoSpeed = not autoSpeed
+	toggle(SpeedBtn,autoSpeed,"Speed")
+end)
+
+CarryBtn.MouseButton1Click:Connect(function()
+	autoCarry = not autoCarry
+	toggle(CarryBtn,autoCarry,"Carry")
+end)
+
+RebirthBtn.MouseButton1Click:Connect(function()
+	autoRebirth = not autoRebirth
+	toggle(RebirthBtn,autoRebirth,"Rebirth")
+end)
+
+DestroyBtn.MouseButton1Click:Connect(function()
+	autoDestroy = not autoDestroy
+	toggle(DestroyBtn,autoDestroy,"Destroy")
+end)
+
+PickupBtn.MouseButton1Click:Connect(function()
+	autoPickup = not autoPickup
+	toggle(PickupBtn,autoPickup,"Pickup")
+end)
+
+ytBtn.MouseButton1Click:Connect(function()
+	if setclipboard then
+		setclipboard("https://www.youtube.com/@Noahnabas")
+		ytBtn.Text = "COPIED!"
+		task.wait(1)
+		ytBtn.Text = "Copy YouTube"
+	end
+end)
+
+--------------------------------------------------
+-- AUTO LOOPS (same as before)
+task.spawn(function()
+	while true do
+		if autoMoney then Events.CollectAllMoney:FireServer() end
+		task.wait(1)
+	end
+end)
+
+task.spawn(function()
+	while true do
+		if autoUpgrade then
+			for f=1,4 do
+				for s=1,10 do
+					pcall(function()
+						Events.RequestSlotUpgrade:FireServer("Floor"..f,"Slot"..s)
+					end)
+					task.wait(0.1)
+				end
+			end
+		end
+		task.wait(2)
+	end
+end)
+
+task.spawn(function()
+	while true do
+		if autoSpeed then Events.PurchaseSpeed:FireServer("cash",10) end
+		task.wait(1)
+	end
+end)
+
+task.spawn(function()
+	while true do
+		if autoCarry then
+			for i=1,6 do Events.PurchaseCarry:FireServer(i) task.wait(0.2) end
+		end
+		task.wait(2)
+	end
+end)
+
+task.spawn(function()
+	while true do
+		if autoRebirth then Events.RequestRebirth:FireServer() end
+		task.wait(5)
+	end
+end)
+
+task.spawn(function()
+	local drop = ws:WaitForChild("Dropped")
+	while true do
+		if autoDestroy then
+			for _,v in pairs(drop:GetChildren()) do v:Destroy() end
+		end
+		task.wait(0.5)
+	end
+end)
+
+task.spawn(function()
+	while true do
+		if autoPickup and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+			local hrp = player.Character.HumanoidRootPart
+			for _,v in pairs(workspace:GetDescendants()) do
+				if v:IsA("ProximityPrompt") and v.Parent:IsA("BasePart") then
+					if (v.Parent.Position - hrp.Position).Magnitude < 12 then
+						fireproximityprompt(v)
+					end
+				end
+			end
+		end
+		task.wait(0.3)
+	end
+end)
+
+--------------------------------------------------
+-- GUI 2 TELEPORT + VIP
+local scroll2 = createMiniGUI("TP + VIP", UDim2.new(0.2,0,0.2,0))
+local spawnerFolder = ws:WaitForChild("ItemSpawners")
+local yy = 0
+
+local function tpBtn(name,callback)
+	local b = Instance.new("TextButton", scroll2)
+	b.Size = UDim2.new(1,-6,0,24)
+	b.Position = UDim2.new(0,3,0,yy)
+	b.Text = name
+	b.TextSize = 12
+	b.BackgroundColor3 = Color3.fromRGB(50,50,50)
+	b.TextColor3 = Color3.new(1,1,1)
+	yy += 28
+	if callback then
+		b.MouseButton1Click:Connect(callback)
+	end
+	return b
+end
+
+-- TELEPORT FUNCTION
+local function TP(name)
+	local char = player.Character or player.CharacterAdded:Wait()
+	local hrp = char:WaitForChild("HumanoidRootPart")
+	local target = spawnerFolder:FindFirstChild(name,true)
+	if target and target:IsA("Model") then
+		target = target.PrimaryPart or target:FindFirstChildWhichIsA("BasePart")
+	end
+	if target then
+		hrp.CFrame = target.CFrame + Vector3.new(0,5,0)
+	end
+end
+
+local rarities={"Common","Uncommon","Rare","Epic","Legendary","Mythical","Infinity","Divine","Astral","Cosmic","Transcendent"}
+for _,r in ipairs(rarities) do
+	tpBtn("TP "..r,function() TP(r) end)
+end
+
+-- ✅ FIXED TELEPORT BASE (SAFE SEARCH)
+tpBtn("TP BASE",function()
+	local char = player.Character or player.CharacterAdded:Wait()
+	local hrp = char:WaitForChild("HumanoidRootPart")
+
+	local spawn = ws:FindFirstChild("SpawnLocation",true) 
+		or ws:FindFirstChild("Spawn",true)
+		or ws:FindFirstChild("Base",true)
+
+	if spawn and spawn:IsA("BasePart") then
+		hrp.CFrame = spawn.CFrame + Vector3.new(0,3,0)
+	else
+		warn("Base spawn not found!")
+	end
+end)
+
+-- ✅ FIXED UNLOCK VIP BUTTON
+tpBtn("UNLOCK VIP",function()
+	local vipFolder = ws:FindFirstChild("VIP",true)
+	if vipFolder then
+		for _,v in pairs(vipFolder:GetChildren()) do
+			if v.Name:lower():find("vip") then
+				v:Destroy()
+			end
+		end
+	end
+	print("VIP UNLOCKED")
+end)
+
+print("✅ CLIMB Staircase Script Loaded | Noah Nabas")
